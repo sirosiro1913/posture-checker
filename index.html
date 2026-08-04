@@ -2,124 +2,309 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ポケット姿勢チェッカー</title>
   <style>
-    body {
+    :root {
+      color-scheme: light;
+      --ink: #172029;
+      --muted: #5d6975;
+      --line: #d8dee6;
+      --paper: #f7f8fa;
+      --panel: #ffffff;
+      --accent: #137c72;
+      --accent-2: #d64f35;
+      --good: #15803d;
+      --warn: #b45309;
+      --bad: #b91c1c;
+      --shadow: 0 14px 36px rgba(23, 32, 41, .12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
       margin: 0;
-      padding: 16px;
-      font-family: system-ui, sans-serif;
-      background: #f5f7f9;
-      color: #172029;
+      min-height: 100%;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    body {
+      padding: 18px;
     }
 
     main {
-      max-width: 900px;
+      max-width: 980px;
       margin: 0 auto;
       display: grid;
-      gap: 16px;
+      gap: 14px;
+    }
+
+    header {
+      display: grid;
+      gap: 8px;
+      padding: 6px 2px 2px;
     }
 
     h1 {
       margin: 0;
-      font-size: 2rem;
+      font-size: clamp(1.7rem, 7vw, 3.6rem);
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      letter-spacing: 0;
     }
 
     p {
-      line-height: 1.7;
-      color: #5d6975;
-    }
-
-    section {
-      background: white;
-      border: 1px solid #d8dee6;
-      border-radius: 8px;
-      padding: 16px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
     }
 
     button {
-      width: 100%;
-      min-height: 48px;
-      border: none;
-      border-radius: 8px;
-      background: #137c72;
+      appearance: none;
+      border: 1px solid #0f6d65;
+      background: var(--accent);
       color: white;
-      font-size: 1rem;
-      font-weight: bold;
-      margin-top: 8px;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: 8px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(19, 124, 114, .18);
+    }
+
+    button.secondary {
+      background: #fff;
+      color: var(--accent);
+      box-shadow: none;
     }
 
     button:disabled {
-      opacity: 0.5;
+      opacity: .55;
+      cursor: not-allowed;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .wide {
+      grid-column: span 12;
+    }
+
+    .half {
+      grid-column: span 6;
+    }
+
+    .third {
+      grid-column: span 4;
+    }
+
+    .status {
+      min-height: 190px;
+      display: grid;
+      align-content: center;
+      gap: 10px;
+      border-left: 8px solid var(--accent);
     }
 
     .result {
-      font-size: 2rem;
+      font-size: clamp(1.8rem, 9vw, 4.2rem);
+      line-height: .98;
       font-weight: 900;
-      margin: 12px 0;
+      letter-spacing: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .score-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .score {
+      font-variant-numeric: tabular-nums;
+      font-size: 2.1rem;
+      font-weight: 900;
     }
 
     .meter {
-      height: 16px;
-      background: #e8edf2;
+      width: 100%;
+      height: 14px;
       border-radius: 999px;
+      background: #e8edf2;
       overflow: hidden;
     }
 
-    .meter span {
+    .meter > span {
       display: block;
       width: 0%;
       height: 100%;
-      background: #15803d;
+      background: var(--accent);
+      transition: width .2s ease, background .2s ease;
     }
 
-    .values {
+    dl {
+      margin: 0;
       display: grid;
-      gap: 8px;
+      gap: 10px;
+    }
+
+    .reading {
+      display: grid;
+      grid-template-columns: 92px 1fr 72px;
+      gap: 10px;
+      align-items: center;
       font-variant-numeric: tabular-nums;
     }
 
-    .value {
-      display: flex;
-      justify-content: space-between;
-      border-bottom: 1px solid #eef1f4;
-      padding-bottom: 6px;
+    dt {
+      color: var(--muted);
+      font-size: .92rem;
     }
 
-    .phone-area {
-      height: 220px;
-      display: grid;
-      place-items: center;
-      perspective: 700px;
+    dd {
+      margin: 0;
+      text-align: right;
+      font-weight: 800;
     }
 
-    .phone {
-      width: 110px;
-      height: 180px;
-      border: 9px solid #26313d;
-      border-radius: 24px;
-      background: linear-gradient(160deg, #ffffff, #dfe8ee);
-      box-shadow: 0 20px 36px rgba(0,0,0,.2);
-      transition: transform .12s linear;
+    .bar {
+      position: relative;
+      height: 12px;
+      border-radius: 999px;
+      background: #e8edf2;
+      overflow: hidden;
+    }
+
+    .bar::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 1px;
+      height: 100%;
+      background: rgba(23, 32, 41, .25);
+    }
+
+    .bar > span {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 0%;
+      height: 100%;
+      background: var(--accent-2);
+      transform-origin: left center;
+      transition: width .1s linear, transform .1s linear;
     }
 
     canvas {
       width: 100%;
-      height: 160px;
-      border: 1px solid #d8dee6;
+      height: 170px;
+      display: block;
       border-radius: 8px;
+      border: 1px solid var(--line);
       background: #fbfcfd;
     }
 
-    textarea {
-      width: 100%;
-      min-height: 230px;
-      box-sizing: border-box;
-      border: 1px solid #d8dee6;
-      border-radius: 8px;
-      padding: 12px;
-      font-family: monospace;
-      line-height: 1.6;
+    .phone-wrap {
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      perspective: 680px;
+    }
+
+    .phone {
+      width: 112px;
+      height: 184px;
+      border-radius: 24px;
+      border: 9px solid #26313d;
+      background:
+        linear-gradient(160deg, rgba(255,255,255,.92), rgba(223,232,238,.96)),
+        repeating-linear-gradient(0deg, transparent 0 20px, rgba(19,124,114,.08) 20px 21px);
+      box-shadow: 0 22px 38px rgba(23, 32, 41, .22);
+      transform-style: preserve-3d;
+      transition: transform .12s linear;
+      position: relative;
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      width: 34px;
+      height: 5px;
+      border-radius: 999px;
+      background: #26313d;
+      transform: translateX(-50%);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #fff;
+      color: var(--muted);
+      font-size: .88rem;
+      font-weight: 700;
+    }
+
+    .note {
+      font-size: .9rem;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 12px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .wide,
+      .half,
+      .third {
+        grid-column: 1;
+      }
+
+      .reading {
+        grid-template-columns: 72px 1fr 62px;
+      }
     }
   </style>
 </head>
@@ -127,375 +312,361 @@
   <main>
     <header>
       <h1>ポケット姿勢チェッカー</h1>
-      <p>
-        加速度センサとジャイロ/端末の向きセンサを使い、スマートフォンの傾きから
-        姿勢の崩れを簡易判定します。カメラ・マイク・位置情報は使用しません。
-      </p>
+      <p>加速度センサとジャイロ/向きセンサを使い、机の上・胸ポケット付近でのスマートフォンの傾きから姿勢の崩れを簡易判定します。</p>
+      <div class="actions">
+        <button id="startButton">センサを開始</button>
+        <button id="calibrateButton" class="secondary" disabled>今の姿勢を基準にする</button>
+        <button id="freezeButton" class="secondary" disabled>一時停止</button>
+      </div>
+      <p id="supportMessage" class="note">開始後、スマートフォン側でセンサ利用の許可が表示された場合は許可してください。</p>
     </header>
 
-    <section>
-      <button id="startButton">センサを開始</button>
-      <p id="message">スマートフォンで開き、ボタンを押してください。</p>
-    </section>
+    <section class="grid">
+      <article class="panel status wide" id="statusPanel">
+        <p id="modeText">待機中</p>
+        <div class="result" id="judgement">センサ未開始</div>
+        <p id="advice">スマートフォンを机の上、または胸ポケットに入れた状態で開始してください。</p>
+        <div class="score-row">
+          <div class="meter"><span id="scoreMeter"></span></div>
+          <div class="score"><span id="scoreValue">--</span></div>
+        </div>
+      </article>
 
-    <section>
-      <h2>姿勢判定</h2>
-      <div class="result" id="judgement">センサ未開始</div>
-      <p id="advice">胸ポケット付近、または机の上に置いて確認してください。</p>
-      <div class="meter">
-        <span id="scoreBar"></span>
-      </div>
-      <p>姿勢スコア: <strong id="scoreText">--</strong></p>
-      <button id="calibrateButton" disabled>今の姿勢を基準にする</button>
-    </section>
+      <article class="panel half">
+        <h2>傾きの可視化</h2>
+        <div class="phone-wrap" aria-hidden="true">
+          <div class="phone" id="phoneModel"></div>
+        </div>
+        <div class="chips">
+          <span class="chip" id="placementChip">置き方: --</span>
+          <span class="chip" id="motionChip">揺れ: --</span>
+          <span class="chip" id="permissionChip">許可: 未確認</span>
+        </div>
+      </article>
 
-    <section>
-      <h2>傾きの可視化</h2>
-      <div class="phone-area">
-        <div class="phone" id="phone"></div>
-      </div>
-    </section>
+      <article class="panel half">
+        <h2>センサ値</h2>
+        <dl>
+          <div class="reading">
+            <dt>左右傾き</dt>
+            <div class="bar"><span id="rollBar"></span></div>
+            <dd id="rollValue">--°</dd>
+          </div>
+          <div class="reading">
+            <dt>前後傾き</dt>
+            <div class="bar"><span id="pitchBar"></span></div>
+            <dd id="pitchValue">--°</dd>
+          </div>
+          <div class="reading">
+            <dt>X加速度</dt>
+            <div class="bar"><span id="accXBar"></span></div>
+            <dd id="accXValue">--</dd>
+          </div>
+          <div class="reading">
+            <dt>Y加速度</dt>
+            <div class="bar"><span id="accYBar"></span></div>
+            <dd id="accYValue">--</dd>
+          </div>
+          <div class="reading">
+            <dt>Z加速度</dt>
+            <div class="bar"><span id="accZBar"></span></div>
+            <dd id="accZValue">--</dd>
+          </div>
+          <div class="reading">
+            <dt>回転速度</dt>
+            <div class="bar"><span id="gyroBar"></span></div>
+            <dd id="gyroValue">--</dd>
+          </div>
+        </dl>
+      </article>
 
-    <section>
-      <h2>センサ値</h2>
-      <div class="values">
-        <div class="value"><span>左右の傾き</span><strong id="rollText">--°</strong></div>
-        <div class="value"><span>前後の傾き</span><strong id="pitchText">--°</strong></div>
-        <div class="value"><span>X加速度</span><strong id="accXText">--</strong></div>
-        <div class="value"><span>Y加速度</span><strong id="accYText">--</strong></div>
-        <div class="value"><span>Z加速度</span><strong id="accZText">--</strong></div>
-        <div class="value"><span>回転速度</span><strong id="gyroText">--</strong></div>
-      </div>
-    </section>
+      <article class="panel wide">
+        <h2>姿勢スコアの履歴</h2>
+        <canvas id="historyCanvas" width="900" height="220"></canvas>
+      </article>
 
-    <section>
-      <h2>姿勢スコアの履歴</h2>
-      <canvas id="graph" width="800" height="180"></canvas>
-    </section>
-
-    <section>
-      <h2>レポート用メモ</h2>
-      <textarea>
-【アプリ名】
-ポケット姿勢チェッカー
-
-【使用したセンサ】
-加速度センサ、ジャイロセンサ/端末の向きセンサ
-
-【実装した機能】
-センサ値の表示、スマートフォン傾きの可視化、姿勢スコアによる簡易姿勢判定を実装した。
-
-【動作確認した環境】
-端末:
-OS:
-ブラウザ:
-確認日:
-
-【確認した操作】
-1. 「センサを開始」を押した。
-2. 必要な場合、センサ利用を許可した。
-3. 机の上や胸ポケット付近で傾きの値が変化することを確認した。
-4. 「今の姿勢を基準にする」を押し、体を傾けると判定が変化することを確認した。
-
-【問題点】
-例: iPhoneではHTTPS環境やセンサ利用の許可が必要だった。
-例: 胸ポケットの位置や服の厚みにより判定が変わりやすかった。
-
-【プライバシーへの配慮】
-外部通信、アクセス解析、端末情報の保存・送信は行っていない。
-カメラ、マイク、位置情報は使用していない。
-      </textarea>
     </section>
   </main>
 
   <script>
-    const startButton = document.getElementById("startButton");
-    const calibrateButton = document.getElementById("calibrateButton");
-    const message = document.getElementById("message");
-    const judgement = document.getElementById("judgement");
-    const advice = document.getElementById("advice");
-    const scoreBar = document.getElementById("scoreBar");
-    const scoreText = document.getElementById("scoreText");
-    const phone = document.getElementById("phone");
+    const els = {
+      startButton: document.getElementById("startButton"),
+      calibrateButton: document.getElementById("calibrateButton"),
+      freezeButton: document.getElementById("freezeButton"),
+      supportMessage: document.getElementById("supportMessage"),
+      statusPanel: document.getElementById("statusPanel"),
+      modeText: document.getElementById("modeText"),
+      judgement: document.getElementById("judgement"),
+      advice: document.getElementById("advice"),
+      scoreMeter: document.getElementById("scoreMeter"),
+      scoreValue: document.getElementById("scoreValue"),
+      phoneModel: document.getElementById("phoneModel"),
+      placementChip: document.getElementById("placementChip"),
+      motionChip: document.getElementById("motionChip"),
+      permissionChip: document.getElementById("permissionChip"),
+      historyCanvas: document.getElementById("historyCanvas"),
+      rollValue: document.getElementById("rollValue"),
+      pitchValue: document.getElementById("pitchValue"),
+      accXValue: document.getElementById("accXValue"),
+      accYValue: document.getElementById("accYValue"),
+      accZValue: document.getElementById("accZValue"),
+      gyroValue: document.getElementById("gyroValue"),
+      rollBar: document.getElementById("rollBar"),
+      pitchBar: document.getElementById("pitchBar"),
+      accXBar: document.getElementById("accXBar"),
+      accYBar: document.getElementById("accYBar"),
+      accZBar: document.getElementById("accZBar"),
+      gyroBar: document.getElementById("gyroBar")
+    };
 
-    const rollText = document.getElementById("rollText");
-    const pitchText = document.getElementById("pitchText");
-    const accXText = document.getElementById("accXText");
-    const accYText = document.getElementById("accYText");
-    const accZText = document.getElementById("accZText");
-    const gyroText = document.getElementById("gyroText");
-
-    const graph = document.getElementById("graph");
-    const ctx = graph.getContext("2d");
-
-    let roll = 0;
-    let pitch = 0;
-    let accX = 0;
-    let accY = 0;
-    let accZ = 0;
-    let gyro = 0;
-
-    let baseline = null;
-    let history = [];
-    let isStarted = false;
-    let orientationAvailable = false;
-    let judgeTimer = null;
+    const state = {
+      running: false,
+      frozen: false,
+      roll: 0,
+      pitch: 0,
+      yaw: 0,
+      accX: 0,
+      accY: 0,
+      accZ: 0,
+      gyro: 0,
+      baseline: null,
+      lastUpdate: 0,
+      history: [],
+      latestResult: "未測定"
+    };
 
     function clamp(value, min, max) {
       return Math.max(min, Math.min(max, value));
     }
 
-    function smooth(current, next) {
-      return current + (next - current) * 0.2;
+    function smooth(current, next, amount) {
+      return current + (next - current) * amount;
     }
 
-    function estimateTiltFromAcceleration(acc) {
+    function setSignedBar(el, value, maxAbs) {
+      const pct = clamp(Math.abs(value) / maxAbs, 0, 1) * 50;
+      el.style.width = `${pct}%`;
+      el.style.transform = value < 0 ? "scaleX(-1)" : "scaleX(1)";
+      el.style.background = Math.abs(value) > maxAbs * .55 ? "var(--accent-2)" : "var(--accent)";
+    }
+
+    function setScore(score) {
+      const color = score >= 78 ? "var(--good)" : score >= 55 ? "var(--warn)" : "var(--bad)";
+      els.scoreValue.textContent = `${Math.round(score)}`;
+      els.scoreMeter.style.width = `${score}%`;
+      els.scoreMeter.style.background = color;
+      els.statusPanel.style.borderLeftColor = color;
+    }
+
+    function estimateTiltFromGravity(acc) {
       const x = acc.x || 0;
       const y = acc.y || 0;
       const z = acc.z || 0;
-
-      const estimatedRoll =
-        Math.atan2(x, Math.sqrt(y * y + z * z)) * 180 / Math.PI;
-
-      const estimatedPitch =
-        Math.atan2(-y, Math.sqrt(x * x + z * z)) * 180 / Math.PI;
-
-      return {
-        roll: estimatedRoll,
-        pitch: estimatedPitch
-      };
+      const roll = Math.atan2(x, Math.sqrt(y * y + z * z)) * 180 / Math.PI;
+      const pitch = Math.atan2(-y, Math.sqrt(x * x + z * z)) * 180 / Math.PI;
+      return { roll, pitch };
     }
 
-    function updateDisplay(score) {
-      rollText.textContent = roll.toFixed(1) + "°";
-      pitchText.textContent = pitch.toFixed(1) + "°";
-      accXText.textContent = accX.toFixed(2);
-      accYText.textContent = accY.toFixed(2);
-      accZText.textContent = accZ.toFixed(2);
-      gyroText.textContent = gyro.toFixed(1);
-
-      phone.style.transform =
-        "rotateX(" + (-pitch) + "deg) rotateY(" + roll + "deg)";
-
-      scoreText.textContent = Math.round(score);
-      scoreBar.style.width = score + "%";
-
-      if (score >= 80) {
-        scoreBar.style.background = "#15803d";
-      } else if (score >= 55) {
-        scoreBar.style.background = "#b45309";
-      } else {
-        scoreBar.style.background = "#b91c1c";
+    function classifyPlacement(accZ, pitch, roll) {
+      const flatness = Math.abs(Math.abs(accZ) - 9.8);
+      if (flatness < 3 && Math.abs(pitch) < 30 && Math.abs(roll) < 30) {
+        return "机の上";
       }
+      if (Math.abs(pitch) >= 30 || Math.abs(roll) >= 22) {
+        return "胸ポケット想定";
+      }
+      return "手持ち/不明";
     }
 
     function judgePosture() {
-      const baseRoll = baseline ? baseline.roll : 0;
-      const basePitch = baseline ? baseline.pitch : 0;
+      const base = state.baseline || { roll: 0, pitch: 0 };
+      const diffRoll = state.roll - base.roll;
+      const diffPitch = state.pitch - base.pitch;
+      const tilt = Math.sqrt(diffRoll * diffRoll + diffPitch * diffPitch);
+      const score = clamp(100 - tilt * 2.3 - state.gyro * .35, 0, 100);
+      const placement = classifyPlacement(state.accZ, state.pitch, state.roll);
 
-      const diffRoll = roll - baseRoll;
-      const diffPitch = pitch - basePitch;
-      const tiltAmount = Math.sqrt(diffRoll * diffRoll + diffPitch * diffPitch);
+      let judgement = "良い姿勢";
+      let advice = "基準姿勢に近い状態です。この角度を保てています。";
 
-      const score = clamp(100 - tiltAmount * 2.3 - gyro * 0.35, 0, 100);
-
-      if (score >= 80) {
-        judgement.textContent = "良い姿勢";
-        advice.textContent = "基準姿勢に近い状態です。";
-      } else if (score >= 55) {
-        judgement.textContent = "少し猫背ぎみです";
-        advice.textContent = "前後または左右に少し傾いています。姿勢を整えてみましょう。";
-      } else {
-        judgement.textContent = "猫背になっています";
-        advice.textContent = "基準姿勢から大きく傾いています。胸を少し起こしてみましょう。";
+      if (placement === "机の上") {
+        judgement = "机の上です";
+        advice = "机上モードとして傾きを確認しています。胸ポケットで使う場合は、良い姿勢の状態で基準を設定してください。";
+      } else if (score < 45) {
+        judgement = "大きく傾いています";
+        advice = diffPitch < -12 ? "前かがみが強く出ています。胸を少し起こしてみてください。" : "基準姿勢から大きく外れています。スマートフォンの向きも確認してください。";
+      } else if (score < 65) {
+        judgement = "猫背ぎみです";
+        advice = "前後または左右の傾きが続いています。肩と頭の位置を少し戻してみてください。";
+      } else if (score < 82) {
+        judgement = "少し崩れています";
+        advice = "軽い傾きがあります。長時間続く場合は姿勢を整える目安にしてください。";
       }
 
-      updateDisplay(score);
+      state.latestResult = judgement;
+      els.modeText.textContent = state.baseline ? "基準姿勢あり" : "基準姿勢なし";
+      els.judgement.textContent = judgement;
+      els.advice.textContent = advice;
+      els.placementChip.textContent = `置き方: ${placement}`;
+      els.motionChip.textContent = `揺れ: ${state.gyro < 8 ? "小" : state.gyro < 25 ? "中" : "大"}`;
+      setScore(score);
       addHistory(score);
     }
 
     function addHistory(score) {
-      history.push(score);
-      if (history.length > 100) {
-        history.shift();
-      }
-      drawGraph();
+      state.history.push(score);
+      if (state.history.length > 160) state.history.shift();
+      drawHistory();
     }
 
-    function drawGraph() {
-      ctx.clearRect(0, 0, graph.width, graph.height);
+    function drawHistory() {
+      const canvas = els.historyCanvas;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = "#fbfcfd";
-      ctx.fillRect(0, 0, graph.width, graph.height);
+      ctx.fillRect(0, 0, w, h);
 
       ctx.strokeStyle = "#d8dee6";
       ctx.lineWidth = 1;
-
-      for (let i = 25; i <= 75; i += 25) {
-        const y = graph.height - graph.height * (i / 100);
+      [25, 50, 75].forEach(v => {
+        const y = h - (v / 100) * h;
         ctx.beginPath();
         ctx.moveTo(0, y);
-        ctx.lineTo(graph.width, y);
+        ctx.lineTo(w, y);
         ctx.stroke();
-      }
+      });
 
-      if (history.length < 2) return;
+      if (state.history.length < 2) return;
 
       ctx.strokeStyle = "#137c72";
       ctx.lineWidth = 4;
+      ctx.lineJoin = "round";
       ctx.beginPath();
-
-      history.forEach((score, index) => {
-        const x = graph.width * (index / (history.length - 1));
-        const y = graph.height - graph.height * (score / 100);
-
-        if (index === 0) {
-          ctx.moveTo(x, y);
-        } else {
-          ctx.lineTo(x, y);
-        }
+      state.history.forEach((value, i) => {
+        const x = (i / (state.history.length - 1)) * w;
+        const y = h - (value / 100) * h;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
       });
-
       ctx.stroke();
     }
 
+    function render() {
+      els.rollValue.textContent = `${state.roll.toFixed(1)}°`;
+      els.pitchValue.textContent = `${state.pitch.toFixed(1)}°`;
+      els.accXValue.textContent = state.accX.toFixed(2);
+      els.accYValue.textContent = state.accY.toFixed(2);
+      els.accZValue.textContent = state.accZ.toFixed(2);
+      els.gyroValue.textContent = state.gyro.toFixed(1);
+
+      setSignedBar(els.rollBar, state.roll, 90);
+      setSignedBar(els.pitchBar, state.pitch, 90);
+      setSignedBar(els.accXBar, state.accX, 12);
+      setSignedBar(els.accYBar, state.accY, 12);
+      setSignedBar(els.accZBar, state.accZ, 12);
+      setSignedBar(els.gyroBar, state.gyro, 80);
+
+      const modelRoll = clamp(state.roll, -65, 65);
+      const modelPitch = clamp(state.pitch, -65, 65);
+      els.phoneModel.style.transform = `rotateX(${modelPitch * -1}deg) rotateY(${modelRoll}deg) rotateZ(${state.yaw * .12}deg)`;
+    }
+
     function handleMotion(event) {
-      if (!isStarted) return;
+      if (!state.running || state.frozen) return;
 
-      const acc = event.accelerationIncludingGravity || {};
+      const acc = event.accelerationIncludingGravity || event.acceleration || {};
       const rotation = event.rotationRate || {};
+      const tilt = estimateTiltFromGravity(acc);
 
-      const x = Number.isFinite(acc.x) ? acc.x : 0;
-      const y = Number.isFinite(acc.y) ? acc.y : 0;
-      const z = Number.isFinite(acc.z) ? acc.z : 0;
+      state.accX = smooth(state.accX, acc.x || 0, .22);
+      state.accY = smooth(state.accY, acc.y || 0, .22);
+      state.accZ = smooth(state.accZ, acc.z || 0, .22);
+      state.roll = smooth(state.roll, tilt.roll, .2);
+      state.pitch = smooth(state.pitch, tilt.pitch, .2);
+      state.gyro = smooth(state.gyro, Math.abs(rotation.alpha || 0) + Math.abs(rotation.beta || 0) + Math.abs(rotation.gamma || 0), .18);
 
-      accX = smooth(accX, x);
-      accY = smooth(accY, y);
-      accZ = smooth(accZ, z);
-
-      if (!orientationAvailable) {
-        const tilt = estimateTiltFromAcceleration({
-          x: x,
-          y: y,
-          z: z
-        });
-
-        roll = smooth(roll, tilt.roll);
-        pitch = smooth(pitch, tilt.pitch);
+      const now = performance.now();
+      if (now - state.lastUpdate > 180) {
+        state.lastUpdate = now;
+        render();
+        judgePosture();
       }
-
-      const alpha = Number.isFinite(rotation.alpha)
-        ? rotation.alpha
-        : 0;
-
-      const beta = Number.isFinite(rotation.beta)
-        ? rotation.beta
-        : 0;
-
-      const gamma = Number.isFinite(rotation.gamma)
-        ? rotation.gamma
-        : 0;
-
-      gyro = smooth(
-        gyro,
-        Math.hypot(alpha, beta, gamma)
-      );
     }
 
     function handleOrientation(event) {
-      if (!isStarted) return;
-
-      if (
-        Number.isFinite(event.gamma) &&
-        Number.isFinite(event.beta)
-      ) {
-        // 方向センサから有効な値を取得できている
-        orientationAvailable = true;
-
-        roll = smooth(roll, event.gamma);
-        pitch = smooth(pitch, event.beta);
-      }
+      if (!state.running || state.frozen) return;
+      if (typeof event.gamma === "number") state.roll = smooth(state.roll, event.gamma, .12);
+      if (typeof event.beta === "number") state.pitch = smooth(state.pitch, event.beta, .12);
+      if (typeof event.alpha === "number") state.yaw = smooth(state.yaw, event.alpha, .08);
     }
 
-    async function requestPermissionIfNeeded() {
-      let orientationOK = true;
-      let motionOK = true;
+    async function requestSensorPermission() {
+      let motionGranted = true;
+      let orientationGranted = true;
 
-      if (
-        typeof DeviceOrientationEvent !== "undefined" &&
-        typeof DeviceOrientationEvent.requestPermission === "function"
-      ) {
-        const result = await DeviceOrientationEvent.requestPermission();
-        orientationOK = result === "granted";
+      if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+        motionGranted = await DeviceMotionEvent.requestPermission() === "granted";
       }
 
-      if (
-        typeof DeviceMotionEvent !== "undefined" &&
-        typeof DeviceMotionEvent.requestPermission === "function"
-      ) {
-        const result = await DeviceMotionEvent.requestPermission();
-        motionOK = result === "granted";
+      if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+        orientationGranted = await DeviceOrientationEvent.requestPermission() === "granted";
       }
 
-      return orientationOK || motionOK;
+      return motionGranted || orientationGranted;
     }
 
-    startButton.addEventListener("click", async () => {
-      if (
-        !("DeviceMotionEvent" in window) &&
-        !("DeviceOrientationEvent" in window)
-      ) {
-        message.textContent =
-          "このブラウザではセンサを利用できません。";
+    async function startSensors() {
+      if (!("DeviceMotionEvent" in window) && !("DeviceOrientationEvent" in window)) {
+        els.supportMessage.textContent = "このブラウザでは端末センサを利用できません。スマートフォンのSafariやChromeで開いてください。";
+        els.permissionChip.textContent = "許可: 非対応";
         return;
       }
 
       try {
-        const permitted = await requestPermissionIfNeeded();
-
-        if (!permitted) {
-          message.textContent =
-            "センサの利用が許可されませんでした。";
+        const granted = await requestSensorPermission();
+        if (!granted) {
+          els.supportMessage.textContent = "センサ利用が許可されませんでした。ブラウザ設定を確認してください。";
+          els.permissionChip.textContent = "許可: なし";
           return;
         }
-
-        isStarted = true;
-
-        window.addEventListener(
-          "devicemotion",
-          handleMotion
-        );
-
-        window.addEventListener(
-          "deviceorientation",
-          handleOrientation
-        );
-
-        // 200ミリ秒ごとに姿勢判定とグラフ更新を行う
-        judgeTimer = setInterval(() => {
-          judgePosture();
-        }, 200);
-
-        startButton.disabled = true;
-        calibrateButton.disabled = false;
-
-        message.textContent =
-          "センサ値を取得中です。良い姿勢で基準を設定してください。";
       } catch (error) {
-        message.textContent =
-          "センサ許可の取得中にエラーが発生しました。HTTPSで開いてください。";
-
-        console.log(error);
+        els.supportMessage.textContent = "センサ許可の取得で問題が発生しました。HTTPS環境で開くと改善する場合があります。";
       }
+
+      state.running = true;
+      state.frozen = false;
+      els.startButton.disabled = true;
+      els.calibrateButton.disabled = false;
+      els.freezeButton.disabled = false;
+      els.freezeButton.textContent = "一時停止";
+      els.permissionChip.textContent = "許可: OK";
+      els.supportMessage.textContent = "センサ値を取得中です。良い姿勢で「今の姿勢を基準にする」を押すと判定が安定します。";
+
+      window.addEventListener("devicemotion", handleMotion);
+      window.addEventListener("deviceorientation", handleOrientation);
+    }
+
+    els.startButton.addEventListener("click", startSensors);
+
+    els.calibrateButton.addEventListener("click", () => {
+      const shouldChangeBaseline = confirm("現在の姿勢を新しい基準に変更しますか？");
+      if (!shouldChangeBaseline) return;
+
+      state.baseline = { roll: state.roll, pitch: state.pitch };
+      els.modeText.textContent = "基準姿勢を設定しました";
+      els.supportMessage.textContent = "現在の傾きを基準にしました。姿勢が崩れるとスコアと判定が変化します。";
+      judgePosture();
     });
 
-    calibrateButton.addEventListener("click", () => {
-      baseline = {
-        roll: roll,
-        pitch: pitch
-      };
-
-      message.textContent = "現在の姿勢を基準にしました。";
+    els.freezeButton.addEventListener("click", () => {
+      state.frozen = !state.frozen;
+      els.freezeButton.textContent = state.frozen ? "再開" : "一時停止";
+      els.supportMessage.textContent = state.frozen ? "表示を一時停止しています。" : "センサ値を取得中です。";
     });
+
+    drawHistory();
   </script>
 </body>
 </html>
